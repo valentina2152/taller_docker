@@ -1,0 +1,59 @@
+﻿# Nombre del proyecto: prefijo de contenedores, redes y volÃºmenes
+name: cafeteria
+
+services:
+
+  # Base de datos PostgreSQL
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?falta POSTGRES_DB en .env}
+      POSTGRES_USER: ${POSTGRES_USER:?falta POSTGRES_USER en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD en .env}
+    volumes:
+      - datos-db:/var/lib/postgresql/data
+    healthcheck:
+      # $$ evita que Compose reemplace la variable: la resuelve el shell del contenedor
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - interna
+
+  # API de Spring Boot, construida desde api/Dockerfile
+  api:
+    build: ./api
+    image: cafeteria-api:1.0
+    environment:
+      DB_HOST: db
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      # Spring Boot convierte CAFETERIA_STOCK_MINIMO en la propiedad cafeteria.stock-minimo
+      CAFETERIA_STOCK_MINIMO: ${STOCK_MINIMO:-5}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - interna
+
+  # nginx: sirve la pÃ¡gina del menÃº y reenvÃ­a /api/ a la API
+  web:
+    image: nginx:1.30-alpine
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    volumes:
+      - ./web/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./web/html:/usr/share/nginx/html:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - interna
+
+volumes:
+  datos-db:
+
+networks:
+  interna:

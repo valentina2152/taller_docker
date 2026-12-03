@@ -1,0 +1,15 @@
+# Variables locales y secretos
+.env
+
+# Artefactos de Maven
+api/target/
+
+# Respaldos temporales de archivos reparados
+*.invalid
+
+# Archivos de IDE y sistema operativo
+.idea/
+*.iml
+.vscode/
+Thumbs.db
+.DS_Store
