@@ -1,0 +1,5 @@
+﻿
+**Revisa que no aparezcan `.env` ni nada de `api/target/`.** Si aparecen, el `.gitignore` estÃ¡ mal escrito o en otra carpeta: corrÃ­gelo y ejecuta `git rm -r --cached .env api/target` antes de seguir. Una contraseÃ±a que llega a GitHub hay que darla por pÃºblica, aunque despuÃ©s se borre.
+
+```bash
+git commit -m "Proyecto inicial de la CafeterÃ­a El Grano"

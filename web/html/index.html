@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cafetería El Grano</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 1000px; margin: 2rem auto; padding: 0 1rem; color: #2b2118; }
+    h1 { color: #6f4e37; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0 2rem; }
+    th, td { border: 1px solid #d9c7b8; padding: .55rem; text-align: left; }
+    th { background: #f2e7dc; }
+    .agotado { color: #a33; font-weight: 700; }
+    #estado { color: #777; }
+  </style>
+</head>
+<body>
+  <h1>Cafetería El Grano</h1>
+  <p id="resumen">Cargando resumen...</p>
+  <p id="estado">Cargando información...</p>
+  <h2>Menú</h2>
+  <table><thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th></tr></thead>
+    <tbody id="productos"></tbody></table>
+  <h2>Últimas ventas</h2>
+  <table><thead><tr><th>Producto</th><th>Cantidad</th><th>Total</th><th>Fecha</th></tr></thead>
+    <tbody id="ventas"></tbody></table>
+  <script>
+    const pesos = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+    const fechas = new Intl.DateTimeFormat('es-CO', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Bogota' });
+    async function pedir(url) {
+      const respuesta = await fetch(url);
+      if (!respuesta.ok) throw new Error('HTTP ' + respuesta.status);
+      return respuesta.json();
+    }
+    async function cargar() {
+      try {
+        const resultados = await Promise.all([
+          pedir('/api/productos'), pedir('/api/ventas'), pedir('/api/productos/resumen')
+        ]);
+        const productos = resultados[0], ventas = resultados[1], resumen = resultados[2];
+        document.querySelector('#resumen').textContent =
+          resumen.productos + ' productos - ' + resumen.unidades + ' unidades - ' +
+          pesos.format(resumen.valorInventario) + ' en inventario - ' + resumen.agotados + ' agotados';
+        document.querySelector('#productos').innerHTML = productos.map(p =>
+          '<tr><td>' + p.nombre + '</td><td>' + p.categoria.toLowerCase() +
+          '</td><td>' + pesos.format(p.precio) + '</td><td class="' +
+          (p.disponible ? '' : 'agotado') + '">' + (p.disponible ? p.stock : 'agotado') +
+          '</td></tr>').join('');
+        document.querySelector('#ventas').innerHTML = ventas.length === 0
+          ? '<tr><td colspan="4">Todavía no hay ventas.</td></tr>'
+          : ventas.slice(0, 10).map(v => '<tr><td>' + v.producto + '</td><td>' +
+            v.cantidad + '</td><td>' + pesos.format(v.total) + '</td><td>' +
+            fechas.format(new Date(v.fecha)) + '</td></tr>').join('');
+        document.querySelector('#estado').textContent = 'Información actualizada.';
+      } catch (error) {
+        document.querySelector('#estado').textContent = 'No se pudo cargar la información: ' + error.message;
+      }
+    }
+    cargar();
+  </script>
+</body>
+</html>

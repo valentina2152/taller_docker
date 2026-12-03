@@ -1,0 +1,12 @@
+﻿
+| Parte de `curl` | Significado |
+|---|---|
+| `-X POST` | el mÃ©todo HTTP (por defecto es `GET`) |
+| `-H "Content-Type: application/json"` | cabecera que le dice a la API que el cuerpo es JSON |
+| `-d "@archivo.json"` | el cuerpo de la peticiÃ³n; con `@` delante, se lee de un archivo |
+| `-i` | muestra tambiÃ©n la lÃ­nea de estado y las cabeceras de la respuesta, para ver el cÃ³digo (`201`, `409`, `404`) |
+| `-s` | (opcional) modo silencioso. Si antes de la respuesta aparece una tabla de progreso (`% Total % Received ...`), aÃ±ade `-s` para ocultarla |
+| comillas en la URL con `?` | algunas terminales interpretan `?` como comodÃ­n; las comillas lo evitan |
+
+**QuÃ© debemos ver** (las listas largas, resumidas):
+
